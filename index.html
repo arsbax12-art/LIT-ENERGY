@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Lit Energy — 3D-сайт</title>
+<meta name="description" content="Интерактивная 3D-банка, статистика, история и вкусы Lit Energy">
+<meta property="og:title" content="Lit Energy — 3D-сайт">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E⚡%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#07070a;--fg:#f4f4f6;--mut:#9a9aa6;--red:#ff1e3c;--card:#101015;--line:#22222b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07070a}}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{background:var(--bg);color:var(--fg);font-family:Inter,"Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:4px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:rgba(7,7,10,.75);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav b{color:var(--red);letter-spacing:.15em;margin-right:auto;font-weight:900;padding-right:12px}
+nav a{color:var(--mut);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:20px;transition:.2s}nav a:hover{color:#fff;background:#ffffff12}
+section{padding:96px 6vw;max-width:1200px;margin:auto}
+h2{font-size:clamp(30px,5vw,56px);font-weight:900;letter-spacing:-.02em;margin-bottom:8px}h2 span{color:var(--red)}
+.sub{color:var(--mut);max-width:680px;line-height:1.6;margin-bottom:36px}
+#hero{position:relative;height:100svh;min-height:560px;max-width:none;padding:0;overflow:hidden;background:radial-gradient(60% 60% at 50% 55%,#3a0610 0%,#07070a 70%)}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.big{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);text-align:center;font-size:clamp(90px,24vw,320px);font-weight:900;letter-spacing:-.04em;color:#ffffff08;-webkit-text-stroke:1px #ff1e3c40;pointer-events:none;line-height:1}
+.hud{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;pointer-events:none}
+.hud p{color:var(--mut);font-size:13px;margin-bottom:12px}
+button{pointer-events:auto;background:var(--red);color:#fff;border:0;padding:12px 26px;border-radius:30px;font-weight:700;cursor:pointer;box-shadow:0 0 30px #ff1e3c70;transition:.2s}button:hover{transform:scale(1.05)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;transition:.3s}.card:hover{border-color:var(--red);box-shadow:0 0 30px #ff1e3c30}
+.num{font-size:clamp(30px,4vw,46px);font-weight:900;color:var(--red)}.lbl{color:var(--mut);font-size:14px;margin-top:6px;line-height:1.5}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:10px;background:#ffffff12;color:var(--mut);margin-top:10px}
+.chart{display:flex;align-items:flex-end;gap:28px;height:220px;margin-top:18px}
+.bar{flex:1;background:linear-gradient(#ff1e3c,#6b0c1b);border-radius:10px 10px 0 0;height:0;transition:height 1.4s cubic-bezier(.2,.8,.2,1);position:relative}
+.bar i{position:absolute;top:-24px;width:100%;text-align:center;font-style:normal;font-size:13px}.bar u{position:absolute;bottom:-24px;width:100%;text-align:center;text-decoration:none;font-size:12px;color:var(--mut)}
+.tl{position:relative;padding-left:28px;border-left:2px solid var(--line)}
+.ev{position:relative;margin-bottom:22px;cursor:pointer}.ev:before{content:"";position:absolute;left:-37px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--red);transition:.3s}.ev.on:before{background:var(--red);box-shadow:0 0 16px var(--red)}
+.ev h3{font-size:20px}.ev small{color:var(--red);font-weight:700}.ev p{color:var(--mut);line-height:1.6;max-height:0;overflow:hidden;transition:max-height .4s}.ev.on p{max-height:200px;margin-top:6px}
+.fl{cursor:pointer;text-align:center;position:relative;overflow:hidden}
+.can{width:70px;height:130px;margin:0 auto 14px;border-radius:10px 10px 14px 14px;background:linear-gradient(90deg,#0004,#fff3 30%,#0000 55%,#0006),var(--g);box-shadow:0 10px 30px var(--glow);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;writing-mode:vertical-rl;letter-spacing:.2em;transition:.4s}
+.fl:hover .can{transform:translateY(-8px) rotate(-6deg) scale(1.08)}.fl:hover{border-color:var(--c);box-shadow:0 0 36px var(--glow)}
+.fl h3{margin-bottom:6px}.fl p{color:var(--mut);font-size:14px;line-height:1.5}
+.rv{opacity:0;transform:translateY(30px);transition:.8s}.rv.in{opacity:1;transform:none}
+@property --sa{syntax:'<color>';inherits:true;initial-value:#300}@property --sb{syntax:'<color>';inherits:true;initial-value:#100}
+.sw{width:54px;height:54px;border-radius:50%;margin:0 auto 14px;background:radial-gradient(circle at 35% 30%,#fff8,var(--a) 45%,#000a);box-shadow:0 0 30px var(--a);transition:.4s}.fl:hover .sw{transform:scale(1.18)}
+#scene{position:fixed;inset:0;z-index:30;visibility:hidden;opacity:0;overflow:auto;background:radial-gradient(70% 70% at 50% 35%,var(--sa) 0%,var(--sb) 62%,#050507 100%);transition:opacity .8s,visibility .8s,--sa 1.1s,--sb 1.1s}
+#scene.open{visibility:visible;opacity:1}#pc{position:fixed;inset:0;pointer-events:none}
+.sc{position:relative;min-height:100%;display:flex;align-items:center;justify-content:center;gap:6vw;padding:90px 6vw 60px;flex-wrap:wrap}
+.ph{width:min(300px,70vw);height:min(440px,60vh);display:flex;align-items:center;justify-content:center;border-radius:28px;border:2px dashed #fff5;background:#0003;backdrop-filter:blur(6px);box-shadow:0 0 90px var(--sa);text-align:center;color:#fffc;font-size:14px;padding:18px;animation:fl 5s ease-in-out infinite}
+.ph img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 20px 40px #000a)}.up{cursor:pointer;line-height:1.6}.up span{display:inline-block;margin-top:10px;padding:8px 18px;border-radius:20px;background:#fff;color:#000;font-weight:700}
+@keyframes fl{50%{transform:translateY(-14px)}}@keyframes rise{from{opacity:0;transform:translateY(40px);filter:blur(10px)}}
+.tx{max-width:460px}.tx small{letter-spacing:.2em;text-transform:uppercase;color:#fffb}.tx h2{font-size:clamp(40px,7vw,84px);text-shadow:0 0 40px var(--sa);margin:6px 0 14px}.tx p{line-height:1.7;color:#ffffffd0;margin-bottom:14px}.tx li{margin:0 0 8px 18px;color:#ffffffc0;line-height:1.5}
+.go .ph{animation:rise 1s .1s both,fl 5s 1.1s ease-in-out infinite}.go small{animation:rise .8s .25s both}.go h2{animation:rise 1s .35s both}.go p{animation:rise 1s .5s both}.go ul{animation:rise 1s .65s both}
+.nv{position:fixed;z-index:3;top:calc(16px + env(safe-area-inset-top,0px));background:#0006;backdrop-filter:blur(8px);box-shadow:none;border:1px solid #fff4}#back{left:16px}#nx{right:16px}#pv{right:70px}
+footer{padding:40px 6vw;text-align:center;color:var(--mut);font-size:12px;border-top:1px solid var(--line);line-height:1.7}
+</style></head><body>
+<nav><b>LIT ENERGY</b><a href="#hero">Главная</a><a href="#about">О бренде</a><a href="#stats">Статистика</a><a href="#history">История</a><a href="#flavors">Вкусы</a><a href="#facts">Факты</a></nav>
+
+<section id="hero"><div class="big">LIT</div><canvas id="c"></canvas>
+<div class="hud"><p>Крутите банку пальцем или мышью · колесо / щипок — зум</p><button id="reset">Сбросить положение</button></div></section>
+
+<section id="about" class="rv"><h2>О <span>бренде</span></h2>
+<p class="sub">Lit Energy — российский бренд энергетических напитков, который основал блогер Михаил Литвин. Компания ООО «ЛИТ ЭНЕРДЖИ» зарегистрирована 26 сентября 2022 года в Москве. Помимо энергетиков, под брендом продаются чипсы и газированные напитки.</p>
+<div class="grid"><div class="card"><div class="num">2022</div><div class="lbl">год основания компании</div></div><div class="card"><div class="num">40%</div><div class="lbl">доля Михаила Литвина — наибольшая среди соучредителей</div></div><div class="card"><div class="num">0,45 л</div><div class="lbl">объём банки (например, Citrus Punch)</div></div></div></section>
+
+<section id="stats" class="rv"><h2>Ста<span>тистика</span></h2>
+<p class="sub">Только открытые данные. Число проданных банок и общий объём компания не публиковала — этих цифр здесь нет намеренно.</p>
+<div class="grid">
+<div class="card"><div class="num" data-n="12.9" data-d="1" data-s=" млрд ₽">0</div><div class="lbl">выручка за 2024 год по открытым данным (Газета.Ru, RuNews24)</div></div>
+<div class="card"><div class="num" data-n="877" data-d="0" data-s=" млн ₽">0</div><div class="lbl">чистая прибыль за 2024 год по открытым данным</div></div>
+<div class="card"><div class="num" data-n="6.8" data-d="1" data-s="%">0</div><div class="lbl">чистая рентабельность — наш расчёт: 877 млн / 12,9 млрд</div><span class="tag">расчёт</span></div>
+<div class="card"><div class="num" data-n="540" data-d="0" data-s="%">0</div><div class="lbl">рост выручки в 2024 году (EMIS)</div></div>
+<div class="card"><div class="num">н/д</div><div class="lbl">проданные банки: официальная статистика недоступна</div></div>
+<div class="card"><div class="num">н/д</div><div class="lbl">общий объём проданных напитков: не публиковался</div></div></div>
+<div class="card" style="margin-top:16px"><h3>Динамика выручки, млрд ₽</h3>
+<div class="chart" style="padding:0 6vw 28px"><div class="bar" data-h="16"><i>≈2,0</i><u>2023 (оценка)</u></div><div class="bar" data-h="100"><i>12,9</i><u>2024</u></div></div>
+<p class="lbl">Значение 2023 года — приблизительная оценка: обратный расчёт из заявленного роста выручки на 539,7% (EMIS). Это не официальная цифра.</p></div></section>
+
+<section id="history" class="rv"><h2>Исто<span>рия</span></h2><p class="sub">Нажимайте на этапы. Подробности ранней истории в открытых источниках скудны, поэтому на шкале только подтверждённое.</p>
+<div class="tl">
+<div class="ev on"><small>26 сентября 2022</small><h3>Регистрация компании</h3><p>Михаил Литвин учреждает ООО «ЛИТ ЭНЕРДЖИ» в Москве. Это дата регистрации по данным EMIS.</p></div>
+<div class="ev"><small>2022–2023</small><h3>Запуск линейки</h3><p>Под брендом выходят энергетики, затем чипсы и газировка. Точные даты запусков публично не указаны.</p></div>
+<div class="ev"><small>2024</small><h3>Выручка 12,9 млрд ₽</h3><p>За два года бренд вырос до крупного игрока: чистая прибыль за 2024 год — 877 млн ₽.</p></div>
+<div class="ev"><small>Сегодня</small><h3>Бренд в рознице</h3><p>Банки Lit Energy продаются в российских магазинах, в том числе в формате 0,45 л.</p></div></div></section>
+
+<section id="flavors" class="rv"><h2>Вку<span>сы</span></h2>
+<p class="sub">Вкусы, найденные в каталогах магазинов и оптовых поставщиков. Нажмите на вкус, чтобы открыть его сцену. Официального полного списка бренд не публиковал, поэтому каталог может быть неполным.</p>
+<div class="grid" id="fgrid"></div></section>
+
+<section id="facts" class="rv"><h2>Инте<span>ресные факты</span></h2><p class="sub">Проверенные факты о бренде и его основателе.</p>
+<div class="grid"><div class="card"><div class="num">3</div><div class="lbl">категории продукции: энергетики, чипсы, газировка</div></div>
+<div class="card"><div class="num">15 млн+</div><div class="lbl">аудитория Михаила Литвина как блогера</div></div>
+<div class="card"><div class="num">50 м</div><div class="lbl">Литвин проплыл подо льдом Байкала без гидрокостюма и ласт</div></div>
+<div class="card"><div class="num">2 года</div><div class="lbl">от регистрации до выручки почти в 13 млрд ₽</div></div></div></section>
+<div id="scene"><canvas id="pc"></canvas><button class="nv" id="back">← К вкусам</button><button class="nv" id="pv">‹</button><button class="nv" id="nx">›</button><div class="sc"><div class="ph" id="ph"></div><div class="tx"><small id="stag"></small><h2 id="sname"></h2><p id="sdesc"></p><ul id="sfacts"></ul></div></div></div>
+<footer>Неофициальный фан-проект. Модель банки создана программно и не копирует точный дизайн упаковки.<br>Данные: Газета.Ru, RuNews24, EMIS, Sports.ru. Цифры могут устареть.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const V='0,45 л, жестяная банка',T='Таурин 240 мг и кофеин 30 мг на 100 мл (по описанию линейки на lit-energy.top)';
+const FL=[
+{n:'Classic',t:'Клюква-барбарис',a:'#e0112f',b:'#4a0612',d:'Классический вкус линейки: клюква и барбарис.',f:[V,T,'Поставщики описывают его как вкус «для двойной энергии»']},
+{n:'Original Zero',t:'Без сахара',a:'#19d3c5',b:'#053b3a',d:'Версия без сахара. В каталогах она значится как бирюзовая банка.',f:['Есть в объёме 0,45 л, у поставщиков встречается и 0,5 л','Бирюзовое оформление по описанию поставщиков']},
+{n:'Citrus Punch',t:'Цитрус',a:'#ffb020',b:'#6b3300',d:'Цитрусовый микс из основной линейки 0,45 л.',f:[V,'Один из первых вкусов в списке ассортимента поставщиков']},
+{n:'Granat',t:'Гранат',a:'#b3123a',b:'#3a0414',d:'Энергетик со вкусом граната.',f:[V,'Продаётся в розничных каталогах как «Гранат»']},
+{n:'Cola',t:'Кола',a:'#c4271a',b:'#2a0a06',d:'Кола-вариант в основной линейке.',f:[V,'Указан в ассортименте оптовых поставщиков']},
+{n:'Blueberry',t:'Черника',a:'#5a4bff',b:'#14104a',d:'Энергетик со вкусом черники.',f:[V,'Продаётся в сетях и интернет-магазинах как «Черника»']},
+{n:'Raspberry',t:'Малина',a:'#ff3d8b',b:'#590a2c',d:'Энергетик со вкусом малины.',f:[V,'В каталогах описан как розовая банка']},
+{n:'Peach Mango',t:'Персик-манго',a:'#ff8a2a',b:'#5c2200',d:'Сочетание персика и манго.',f:[V,'В каталогах описан как оранжевая банка','Отдельно существует вкус Peach']},
+{n:'Mango Coconut',t:'Манго-кокос',a:'#ffd23a',b:'#5e4a00',d:'Тропический вкус: манго и кокос.',f:[V]},
+{n:'Peach',t:'Персик',a:'#ffa07a',b:'#5a2410',d:'Энергетик со вкусом персика.',f:[V]},
+{n:'Watermelon Strawberry',t:'Арбуз-клубника',a:'#ff5a7a',b:'#5a0f24',d:'Арбуз и клубника в компактном формате.',f:['Банка 0,33 л','В каталоге описана как розовая']},
+{n:'Bubblegum',t:'Баблгам',a:'#ff7ad9',b:'#4f0f44',d:'Энергетик со вкусом баблгама.',f:[V]},
+{n:'Feijoa',t:'Фейхоа',a:'#7ed321',b:'#1c3d06',d:'Напиток со вкусом фейхоа.',f:['Банка 0,33 л']}];
+const grid=document.getElementById('fgrid');
+FL.forEach((f,i)=>{const e=document.createElement('div');e.className='card fl';e.style.setProperty('--c',f.a);e.style.setProperty('--glow',f.a+'55');e.style.setProperty('--a',f.a);e.innerHTML=`<div class="sw"></div><h3>${f.n}</h3><p>${f.t}</p>`;
+e.onclick=()=>openScene(i);grid.appendChild(e)});
+// 3D
+const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(35,1,.1,100);
+const HOME=new THREE.Vector3(0,1.2,11);C.position.copy(HOME);
+// procedural studio environment
+{const es=new THREE.Scene();es.background=new THREE.Color(0x050508);
+[[0,6,0,10,.3,10,3],[-8,1,3,.3,8,6,2.2],[8,1,2,.3,8,6,2.2],[0,0,-9,12,6,.3,1.5],[0,-5,4,8,.3,6,.6]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a[3],a[4],a[5]),new THREE.MeshBasicMaterial({color:new THREE.Color(1,1,1).multiplyScalar(a[6])}));m.position.set(a[0],a[1],a[2]);es.add(m)});
+const p=new THREE.PMREMGenerator(R);S.environment=p.fromScene(es).texture}
+S.add(new THREE.DirectionalLight(0xff3050,1.2).translateX(-4).translateY(3).translateZ(-5));
+const K=new THREE.OrbitControls(C,cv);K.enableDamping=true;K.dampingFactor=.07;K.minDistance=4;K.maxDistance=16;K.enablePan=false;K.autoRotate=true;K.autoRotateSpeed=2.2;K.target.set(0,0,0);
+function tex(a,b){const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0a0a0d');gr.addColorStop(.55,'#12060a');gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,W,H);
+g.globalAlpha=.9;g.fillStyle=a;for(let i=0;i<14;i++){g.beginPath();const x=i*W/7-100;g.moveTo(x,H);g.lineTo(x+170,H);g.lineTo(x+380,0);g.lineTo(x+210,0);g.fill()}g.globalAlpha=1;
+g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,300,W,420);
+[W*.25,W*.75].forEach(x=>{g.save();g.translate(x,H/2);g.textAlign='center';g.shadowColor=a;g.shadowBlur=40;g.fillStyle='#fff';g.font='900 270px Arial Black,Impact,sans-serif';g.fillText('LIT',0,50);
+g.shadowBlur=0;g.fillStyle=a;g.font='900 96px Arial Black,Impact,sans-serif';g.fillText('ENERGY',0,170);
+g.fillStyle='#fff';g.beginPath();g.moveTo(-250,-170);g.lineTo(-300,-40);g.lineTo(-265,-40);g.lineTo(-290,60);g.lineTo(-215,-70);g.lineTo(-255,-70);g.lineTo(-215,-170);g.fill();
+g.fillStyle='#ccc';g.font='bold 34px Arial';g.fillText('ENERGY DRINK · 0,45 л',0,-165);g.restore()});
+g.fillStyle='#fff';g.fillRect(0,300,W,5);g.fillRect(0,715,W,5);
+const t=new THREE.CanvasTexture(c);t.anisotropy=R.capabilities.getMaxAnisotropy();t.encoding=THREE.sRGBEncoding;return t}
+const can=new THREE.Group(),H=4,r=1;
+const bodyM=new THREE.MeshStandardMaterial({map:tex('#ff1e3c','#5a0612'),metalness:.55,roughness:.28});
+const alu=new THREE.MeshStandardMaterial({color:0xd8dbe0,metalness:1,roughness:.22,side:THREE.DoubleSide});
+const body=new THREE.Mesh(new THREE.CylinderGeometry(r,r,H,128,1,true),bodyM);can.add(body);
+function lathe(pts,m){return new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),128),m)}
+// top: shoulder, neck, rim, recessed lid
+can.add(lathe([[r,H/2],[.97,H/2+.12],[.9,H/2+.26],[.83,H/2+.36],[.82,H/2+.42],[.86,H/2+.46],[.86,H/2+.5],[.8,H/2+.5],[.78,H/2+.4],[.7,H/2+.38],[0,H/2+.38]],alu));
+// bottom dome
+can.add(lathe([[r,-H/2],[.94,-H/2-.1],[.84,-H/2-.14],[.8,-H/2-.2],[.62,-H/2-.2],[.55,-H/2-.06],[.3,-H/2+.06],[0,-H/2+.1]],alu));
+// opening scoring + tab
+const sc=new THREE.Mesh(new THREE.TorusGeometry(.42,.012,8,64,5.2),new THREE.MeshStandardMaterial({color:0x8a8d94,metalness:1,roughness:.4}));sc.rotation.x=-Math.PI/2;sc.position.set(.12,H/2+.385,.05);can.add(sc);
+const ts=new THREE.Shape();ts.moveTo(-.32,-.5);ts.lineTo(.32,-.5);ts.bezierCurveTo(.5,-.5,.5,.45,.3,.5);ts.lineTo(-.3,.5);ts.bezierCurveTo(-.5,.45,-.5,-.5,-.32,-.5);
+const hole=new THREE.Path();hole.absellipse(0,.18,.17,.2,0,Math.PI*2);ts.holes.push(hole);
+const tab=new THREE.Mesh(new THREE.ExtrudeGeometry(ts,{depth:.04,bevelEnabled:true,bevelSize:.02,bevelThickness:.015,bevelSegments:2,curveSegments:24}),alu);
+tab.rotation.x=-Math.PI/2;tab.scale.set(.75,.75,1);tab.position.set(0,H/2+.43,.05);can.add(tab);
+const riv=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.06,24),alu);riv.position.set(0,H/2+.45,-.02);can.add(riv);
+S.add(can);
+function setCan(a,b){const o=bodyM.map;bodyM.map=tex(a,b);o.dispose();bodyM.needsUpdate=true}
+function size(){const h=document.getElementById('hero'),w=h.clientWidth,hh=h.clientHeight;R.setSize(w,hh,false);C.aspect=w/hh;C.updateProjectionMatrix();HOME.z=w/hh<.8?14:11;if(!started)C.position.copy(HOME)}
+let started=false,t0=performance.now(),idle,goHome=0;
+addEventListener('resize',size);size();started=true;
+K.addEventListener('start',()=>{K.autoRotate=false;goHome=0;clearTimeout(idle)});
+K.addEventListener('end',()=>{idle=setTimeout(()=>K.autoRotate=true,3000)});
+document.getElementById('reset').onclick=()=>{goHome=1;K.autoRotate=true};
+const ease=x=>1-Math.pow(1-x,4);let vis=true;
+new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(document.getElementById('hero'));
+(function loop(){requestAnimationFrame(loop);if(!vis)return;
+const k=Math.min((performance.now()-t0)/2200,1),e=ease(k);can.scale.setScalar(.2+.8*e);can.rotation.y=(1-e)*Math.PI*3;can.position.y=-(1-e)*2;
+if(goHome){C.position.lerp(HOME,.08);K.target.lerp(new THREE.Vector3(),.08);if(C.position.distanceTo(HOME)<.02)goHome=0}
+K.update();R.render(S,C)})();
+// Flavor scenes
+const SC=document.getElementById('scene'),pc=document.getElementById('pc'),px=pc.getContext('2d'),PH={};let cur=0,pr=[],pa='#fff',praf;
+function paint(){const f=FL[cur];SC.style.setProperty('--sa',f.a);SC.style.setProperty('--sb',f.b);pa=f.a;
+stag.textContent=f.t;sname.textContent=f.n;sdesc.textContent=f.d;sfacts.innerHTML=f.f.map(x=>`<li>${x}</li>`).join('');
+ph.innerHTML=PH[f.n]?`<img src="${PH[f.n]}" alt="${f.n}">`:`<label class="up">Фото банки «${f.n}» пока не добавлено. Рисовать упаковку я не стал, чтобы не выдавать выдумку за оригинал.<br><span>Загрузить своё фото</span><input type="file" accept="image/*" hidden></label>`;
+const i=ph.querySelector('input');if(i)i.onchange=()=>{if(i.files[0]){PH[f.n]=URL.createObjectURL(i.files[0]);paint()}};
+SC.classList.remove('go');void SC.offsetWidth;SC.classList.add('go')}
+function openScene(i){cur=i;paint();SC.classList.add('open');document.body.style.overflow='hidden';SC.scrollTop=0;pc.width=innerWidth;pc.height=innerHeight;
+pr=Array.from({length:45},()=>({x:Math.random()*pc.width,y:Math.random()*pc.height,r:2+Math.random()*7,s:.2+Math.random()*.8}));cancelAnimationFrame(praf);
+(function l(){px.clearRect(0,0,pc.width,pc.height);px.fillStyle=pa;px.shadowColor=pa;px.shadowBlur=18;px.globalAlpha=.28;pr.forEach(p=>{p.y-=p.s;if(p.y<-10){p.y=pc.height+10;p.x=Math.random()*pc.width}px.beginPath();px.arc(p.x,p.y,p.r,0,7);px.fill()});praf=requestAnimationFrame(l)})()}
+function closeScene(){SC.classList.remove('open');document.body.style.overflow='';setTimeout(()=>cancelAnimationFrame(praf),800)}
+function step(d){cur=(cur+d+FL.length)%FL.length;paint()}
+back.onclick=closeScene;pv.onclick=()=>step(-1);nx.onclick=()=>step(1);
+addEventListener('keydown',e=>{if(!SC.classList.contains('open'))return;if(e.key==='Escape')closeScene();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+// UI
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');
+e.target.querySelectorAll('[data-n]').forEach(n=>{const T=+n.dataset.n,d=+n.dataset.d,s=n.dataset.s,st=performance.now();(function f(){const p=Math.min((performance.now()-st)/1600,1);n.textContent=(T*ease(p)).toFixed(d).replace('.',',')+s;if(p<1)requestAnimationFrame(f)})()});
+e.target.querySelectorAll('.bar').forEach(b=>b.style.height=b.dataset.h*.82+'%');io.unobserve(e.target)}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(s=>io.observe(s));
+document.querySelectorAll('.ev').forEach(e=>e.onclick=()=>{document.querySelectorAll('.ev').forEach(x=>x.classList.remove('on'));e.classList.add('on')});
+</script></body></html>
